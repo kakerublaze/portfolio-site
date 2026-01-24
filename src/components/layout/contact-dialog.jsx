@@ -1,18 +1,18 @@
-import React, { useState } from "react";
+import { useState } from "react";
 
+import { Press_Start_2P } from "next/font/google";
+import { FaArrowRight } from "react-icons/fa6";
+import { Button } from "../ui/button";
 import {
   Dialog,
   DialogContent,
-  DialogHeader,
   DialogDescription,
+  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "../ui/dialog";
-import ContactForm from "./contact-form";
-import { Button } from "../ui/button";
 import { useToast } from "../ui/use-toast";
-import { FaArrowRight } from "react-icons/fa6";
-import { Press_Start_2P } from "next/font/google";
+import ContactForm from "./contact-form";
 const pressStartFont = Press_Start_2P({ subsets: ["latin"], weight: "400" });
 
 const ContactDialog = () => {
@@ -25,7 +25,7 @@ const ContactDialog = () => {
       setIsSubmitting(true);
 
       // Send the form data to your API endpoint that connects to Discord
-      const response = await fetch("/api/contact", {
+      const response = await fetch("https://contact-75dphtgoya-uc.a.run.app", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -60,26 +60,25 @@ const ContactDialog = () => {
   };
 
   return (
-      <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogTrigger asChild>
-          <Button size="lg">
-            Contact Me <FaArrowRight className="ml-2" size="14px" />
-          </Button>
-        </DialogTrigger>
-        <DialogContent className={`${pressStartFont.className} text-sm`}>
-          <DialogHeader>
-            <DialogTitle>Contact Me</DialogTitle>
-            <DialogDescription>
-              Let&apos;s get in touch by sending me a message.
-            </DialogDescription>
-          </DialogHeader>
-          <ContactForm
-            handleOnSubmit={handleOnSubmit}
-            isSubmitting={isSubmitting}
-          />
-        </DialogContent>
-      </Dialog>
-
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <DialogTrigger asChild>
+        <Button size="lg">
+          Contact Me <FaArrowRight className="ml-2" size="14px" />
+        </Button>
+      </DialogTrigger>
+      <DialogContent className={`${pressStartFont.className} text-sm`}>
+        <DialogHeader>
+          <DialogTitle>Contact Me</DialogTitle>
+          <DialogDescription>
+            Let&apos;s get in touch by sending me a message.
+          </DialogDescription>
+        </DialogHeader>
+        <ContactForm
+          handleOnSubmit={handleOnSubmit}
+          isSubmitting={isSubmitting}
+        />
+      </DialogContent>
+    </Dialog>
   );
 };
 

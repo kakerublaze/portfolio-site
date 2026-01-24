@@ -1,8 +1,12 @@
 import { blogs, experiences, projects } from "@/constants";
 import { NextResponse } from "next/server";
 
+/**
+ * Escape XML-reserved characters
+ */
 function escapeXml(unsafe) {
-  return unsafe.replace(/[<>&'"]/g, function (c) {
+  if (!unsafe) return "";
+  return unsafe.replace(/[<>&'"]/g, (c) => {
     switch (c) {
       case "<":
         return "&lt;";
@@ -14,148 +18,135 @@ function escapeXml(unsafe) {
         return "&apos;";
       case '"':
         return "&quot;";
+      default:
+        return c;
     }
   });
 }
 
 export async function GET() {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://taher.web.app";
+  const siteUrl =
+    process.env.NEXT_PUBLIC_SITE_URL || "https://taher-dodia.web.app";
+  const now = new Date().toUTCString();
 
-  // ---------------- Projects ----------------
+  /* ---------------- Projects ---------------- */
   const projectItems = projects
     .map((project) => {
       const title = escapeXml(project.title);
       const category = escapeXml(project.category);
-      const description = project.description;
-      const techStack = project.techstacks.join(", ");
-      const status = project.status;
-      const link = project.link || `${siteUrl}/projects`;
-      const guid =
+      const description = project.description || "";
+      const techStack = escapeXml(project.techstacks.join(", "));
+      const status = escapeXml(project.status);
+      const link = escapeXml(project.link || `${siteUrl}/projects`);
+      const guid = escapeXml(
         project.link ||
-        `${siteUrl}/projects#${project.title
-          .toLowerCase()
-          .replace(/\s+/g, "-")}`;
+          `${siteUrl}/projects#${project.title
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")}`,
+      );
 
       return `
       <item>
         <title>${title} - ${category}</title>
         <description><![CDATA[
           <p>${description}</p>
-          <br/>
           <p><strong>Tech Stack:</strong> ${techStack}</p>
           <p><strong>Status:</strong> ${status}</p>
         ]]></description>
-        <link>${escapeXml(link)}</link>
-        <guid>${escapeXml(guid)}</guid>
-        <pubDate>${new Date().toUTCString()}</pubDate>
+        <link>${link}</link>
+        <guid>${guid}</guid>
+        <pubDate>${now}</pubDate>
         <category>Projects</category>
       </item>`;
     })
     .join("");
 
-  // ---------------- Experience ----------------
+  /* ---------------- Experience ---------------- */
   const experienceItems = experiences
     .map((exp) => {
       const role = escapeXml(exp.role);
       const company = escapeXml(exp.company);
-      const year = exp.year;
-      const responsibility = exp.responsibility;
-      const techStacks = exp.techstacks.join(", ");
-      const companySlug = exp.company
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "");
+      const year = escapeXml(exp.year);
+      const responsibility = exp.responsibility || "";
+      const techStacks = escapeXml(exp.techstacks.join(", "));
+      const slug = exp.company.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
       return `
       <item>
         <title>${role} at ${company}</title>
         <description><![CDATA[
           <p><strong>Duration:</strong> ${year}</p>
-          <br/>
-          <p><strong>Responsibilities:</strong></p>
           <p>${responsibility}</p>
-          <br/>
           <p><strong>Technologies:</strong> ${techStacks}</p>
         ]]></description>
         <link>${siteUrl}/experience</link>
-        <guid>${siteUrl}/experience#${companySlug}</guid>
-        <pubDate>${new Date().toUTCString()}</pubDate>
+        <guid>${siteUrl}/experience#${slug}</guid>
+        <pubDate>${now}</pubDate>
         <category>Experience</category>
       </item>`;
     })
     .join("");
 
-  // ---------------- Blogs ----------------
+  /* ---------------- Blogs ---------------- */
   const blogItems = blogs
     .map((blog) => {
       const title = escapeXml(blog.title);
       const category = escapeXml(blog.category);
-      const description = blog.description;
-      const techStack = blog.techstacks.join(", ");
-      const status = blog.status;
-      const blogSlug = blog.title
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "");
+      const description = blog.description || "";
+      const techStack = escapeXml(blog.techstacks.join(", "));
+      const status = escapeXml(blog.status);
+      const slug = blog.title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
       return `
       <item>
         <title>${title}</title>
         <description><![CDATA[
           <p><strong>Category:</strong> ${category}</p>
-          <br/>
           <p>${description}</p>
-          <br/>
-          <p><strong>Topics / Tech:</strong> ${techStack}</p>
+          <p><strong>Topics:</strong> ${techStack}</p>
           <p><strong>Status:</strong> ${status}</p>
         ]]></description>
         <link>${siteUrl}/blogs</link>
-        <guid>${siteUrl}/blogs#${blogSlug}</guid>
-        <pubDate>${new Date().toUTCString()}</pubDate>
+        <guid>${siteUrl}/blogs#${slug}</guid>
+        <pubDate>${now}</pubDate>
         <category>Blogs</category>
       </item>`;
     })
     .join("");
 
-  // ---------------- RSS XML ----------------
+  /* ---------------- RSS XML ---------------- */
   const rssXml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>Taher Dodia – Flutter Developer</title>
-    <description>
+    <title>${escapeXml("Taher Dodia - Flutter Developer")}</title>
+
+    <description><![CDATA[
       Taher Dodia is a Flutter developer building production-grade mobile applications.
-      Explore projects, professional experience, and engineering blogs.
-    </description>
+      This feed includes projects, professional experience, and engineering blogs.
+    ]]></description>
+
     <link>${siteUrl}</link>
     <language>en-us</language>
-    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
+    <lastBuildDate>${now}</lastBuildDate>
+
     <atom:link href="${siteUrl}/rss.xml" rel="self" type="application/rss+xml"/>
 
     <category>Technology</category>
     <category>Flutter</category>
     <category>Mobile Development</category>
     <category>Software Engineering</category>
-    <category>Blogs</category>
 
     <generator>Next.js Portfolio RSS Generator</generator>
 
     <item>
       <title>Welcome to My Portfolio</title>
       <description><![CDATA[
-        <p>Hi, I’m Taher Dodia — a Flutter developer focused on building scalable, real-world mobile applications.</p>
-        <br/>
-        <p>This feed includes:</p>
-        <ul>
-          <li>Production projects</li>
-          <li>Professional experience</li>
-          <li>Engineering blogs & learnings</li>
-        </ul>
-        <br/>
-        <p>If you enjoy building products or learning how real apps are made, you’re in the right place.</p>
+        <p>Hi, I’m Taher Dodia — a Flutter developer focused on building real-world mobile applications.</p>
+        <p>This RSS feed automatically updates with my latest work and writing.</p>
       ]]></description>
       <link>${siteUrl}</link>
       <guid>${siteUrl}#about</guid>
-      <pubDate>${new Date().toUTCString()}</pubDate>
+      <pubDate>${now}</pubDate>
       <category>About</category>
     </item>
 
@@ -166,23 +157,20 @@ export async function GET() {
     <item>
       <title>Contact & Collaboration</title>
       <description><![CDATA[
-        <p>Interested in collaborating or discussing opportunities?</p>
-        <br/>
-        <p>Feel free to reach out through my portfolio website.</p>
-        <br/>
-        <p>Let’s build something meaningful 🚀</p>
+        <p>If you are interested in collaborating or discussing opportunities, feel free to reach out.</p>
       ]]></description>
       <link>${siteUrl}#contact</link>
       <guid>${siteUrl}#contact</guid>
-      <pubDate>${new Date().toUTCString()}</pubDate>
+      <pubDate>${now}</pubDate>
       <category>Contact</category>
     </item>
+
   </channel>
 </rss>`;
 
   return new NextResponse(rssXml, {
     headers: {
-      "Content-Type": "application/xml",
+      "Content-Type": "application/xml; charset=utf-8",
       "Cache-Control": "public, max-age=3600, s-maxage=3600",
     },
   });

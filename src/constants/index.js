@@ -39,9 +39,9 @@ export const experiences = [
   {
     role: "Mobile Application Developer (Flutter)",
     year: "Nov 2022 - Dec 2023",
-    company: "CodeX Lancers",
+    company: "Codex Lancers",
     responsibility:
-      "Built and shipped 10+ production-ready mobile applications across SaaS, health, AI, logistics, and consumer domains. Implemented real-time chat, voice/video calls, payments, maps, and push notifications while following clean architecture and scalable development practices.",
+      "Built and shipped 10+ production-ready mobile applications across SaaS, healthcare, AI, logistics, and consumer domains. Implemented real-time chat, voice/video calls, payments, maps, and push notifications while following clean architecture and scalable development practices.",
     techstacks: [
       "Flutter",
       "Dart",
@@ -57,7 +57,7 @@ export const experiences = [
     year: "Dec 2023 - Present",
     company: "CORE EHS",
     responsibility:
-      "Developing and maintaining enterprise-grade mobile applications for safety and compliance systems used by large organizations. Worked on QR-based inspections, geo-fencing alerts, escalation workflows, document scanning, OCR, analytics dashboards, and report generation while collaborating with backend and product teams.",
+      "Developing and maintaining enterprise-grade mobile applications for safety and compliance systems used by large organizations. Worked on QR-based inspections, geo-fencing alerts, escalation workflows, document scanning, OCR, analytics dashboards, and report generation while collaborating closely with backend and product teams.",
     techstacks: [
       "Flutter",
       "Dart",
@@ -70,19 +70,18 @@ export const experiences = [
   },
   {
     role: "Technical Instructor (Vocational Instructor)",
-    year: "Sep 2025 - Oct 2025",
+    year: "(Sep-Oct 2025) -/- (Jan-Feb 2026)",
     company: "SDJ International College",
     responsibility:
-      "Conducted short-term technical sessions on programming fundamentals and mobile development concepts. Guided students through practical examples and industry-oriented development practices.",
-    techstacks: ["Java", "Android", "Flutter", "Teaching"],
-  },
-  {
-    role: "Technical Instructor (Vocational Instructor)",
-    year: "Jan 2026 - Feb 2026",
-    company: "SDJ International College",
-    responsibility:
-      "Delivered focused workshops and hands-on training sessions on application development and programming concepts, emphasizing real-world use cases and clean coding practices.",
-    techstacks: ["Flutter", "Java", "Mobile Development", "Mentorship"],
+      "Conducted vocational training programs and short-term technical workshops on programming fundamentals and mobile application development. Guided students through hands-on projects, real-world use cases, and clean coding practices aligned with industry standards.",
+    techstacks: [
+      "Flutter",
+      "Java",
+      "Android",
+      "Mobile Development",
+      "Teaching",
+      "Mentorship",
+    ],
   },
 ];
 

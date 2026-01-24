@@ -47,14 +47,14 @@ export const metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://taher.web.app",
+    url: "https://taher-dodia.web.app",
     title: "Taher Dodia - Flutter Developer",
     description:
       "Flutter developer building scalable, production-ready mobile apps for startups and enterprises.",
     siteName: "Taher Dodia Portfolio",
     images: [
       {
-        url: "https://taher.web.app/opengraph.png",
+        url: "https://taher-dodia.web.app/opengraph.png",
         width: 1200,
         height: 630,
         alt: "Taher Dodia - Flutter Developer",
@@ -66,14 +66,14 @@ export const metadata = {
     title: "Taher Dodia - Flutter Developer",
     description:
       "Flutter developer building scalable, production-ready mobile apps.",
-    images: ["https://taher.web.app.com/opengraph.png"],
+    images: ["https://taher-dodia.web.app.com/opengraph.png"],
     creator: "@taher.dodia_",
   },
   alternates: {
-    canonical: "https://taher.web.app",
+    canonical: "https://taher-dodia.web.app",
     types: {
       "application/rss+xml": [
-        { url: "https://taher.web.app/rss.xml", title: "RSS Feed" },
+        { url: "https://taher-dodia.web.app/rss.xml", title: "RSS Feed" },
       ],
     },
   },
@@ -88,8 +88,8 @@ export default function RootLayout({ children }) {
     jobTitle: "Flutter Developer",
     description:
       "Flutter developer specializing in building scalable, production-grade mobile applications.",
-    url: "https://taher.web.app",
-    image: "https://taher.web.app/opengraph.png",
+    url: "https://taher-dodia.web.app",
+    image: "https://taher-dodia.web.app/opengraph.png",
   };
 
   return (
