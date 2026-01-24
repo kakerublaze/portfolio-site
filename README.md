@@ -1,3 +1,6 @@
+<img width="7980" height="4932" alt="taher-dodia" src="https://github.com/user-attachments/assets/3c7031f5-e8ee-4d37-8630-a7943108c954" />
+
+
 ## 🛠️ Tech Stack
 
 - **Framework**: Next.js 14
