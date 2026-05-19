@@ -204,7 +204,7 @@ const Streaks = ({
   };
 
   return (
-    <div className={`${pressStartFont.className} relative m-auto w-full max-w-4xl overflow-hidden border-4 border-black font-mono shadow-[8px_8px_0px_0px_rgba(128,128,128,0.8)] dark:border-white ${className}`}>
+    <div className={`${pressStartFont.className} relative m-auto w-full max-w-[calc(100vw-3rem)] md:max-w-4xl overflow-hidden border-4 border-black font-mono shadow-[4px_4px_0px_0px_rgba(128,128,128,0.8)] md:shadow-[8px_8px_0px_0px_rgba(128,128,128,0.8)] dark:border-white ${className} min-w-0`}>
       {/* Header */}
       <div className="relative z-0 border-b-4 border-black dark:border-white p-4 text-black dark:text-white">
         <div className="flex flex-wrap gap-4 items-center justify-between">
@@ -263,7 +263,7 @@ const Streaks = ({
               </div>
             </div>
 
-            <div className="bg-white/5 dark:bg-black/20 p-4 border-2 border-black dark:border-white overflow-x-auto">
+            <div className="w-full max-w-full min-w-0 bg-white/5 dark:bg-black/20 p-4 border-2 border-black dark:border-white overflow-x-auto custom-scrollbar">
               <div className="min-w-[700px] flex justify-center">
                 <GitHubCalendar 
                   username={username}

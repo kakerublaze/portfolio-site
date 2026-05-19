@@ -1,14 +1,10 @@
-import { db } from "@/lib/firebase";
-import { collection, getDocs } from "firebase/firestore";
+import { blogs, experiences, projects } from "@/constants";
 import { NextResponse } from "next/server";
 
 /* ----------------------------------
    XML helpers
 ---------------------------------- */
 function escapeXml(unsafe = "") {
-  if (typeof unsafe !== 'string') {
-    unsafe = String(unsafe || '');
-  }
   return unsafe.replace(/[<>&'"]/g, (c) => {
     switch (c) {
       case "<":
@@ -37,39 +33,22 @@ export async function GET() {
     process.env.NEXT_PUBLIC_SITE_URL || "https://taher-dodia.web.app";
   const now = new Date().toUTCString();
 
-  let projects = [];
-  let experiences = [];
-  let blogs = [];
-
-  try {
-    const projSnap = await getDocs(collection(db, "projects"));
-    projects = projSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-
-    const expSnap = await getDocs(collection(db, "experiences"));
-    experiences = expSnap.docs.map(doc => ({ id: doc.id, ...doc.data() })).sort((a, b) => (a.order || 0) - (b.order || 0));
-
-    const blogSnap = await getDocs(collection(db, "blogs"));
-    blogs = blogSnap.docs.map(doc => ({ id: doc.id, ...doc.data() })).sort((a, b) => (a.order || 0) - (b.order || 0));
-  } catch (e) {
-    console.error("Error fetching RSS data from Firestore:", e);
-  }
-
   /* ---------------- Projects ---------------- */
   const projectItems = projects
     .map((project) => {
       const title = escapeXml(project.title);
       const category = escapeXml(project.category);
       const description = safeCdata(project.description || "");
-      const techStack = escapeXml(Array.isArray(project.techstacks) ? project.techstacks.join(", ") : "");
+      const techStack = escapeXml(project.techstacks.join(", "));
       const status = escapeXml(project.status);
 
       const link = escapeXml(project.link || `${siteUrl}/projects`);
 
       const guid = escapeXml(
         project.link ||
-          `${siteUrl}/projects#${project.title
-            .toLowerCase()
-            .replace(/[^a-z0-9]+/g, "-")}`,
+        `${siteUrl}/projects#${project.title
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")}`,
       );
 
       return `
@@ -95,7 +74,7 @@ export async function GET() {
       const company = escapeXml(exp.company);
       const year = escapeXml(exp.year);
       const responsibility = safeCdata(exp.responsibility || "");
-      const techStacks = escapeXml(Array.isArray(exp.techstacks) ? exp.techstacks.join(", ") : "");
+      const techStacks = escapeXml(exp.techstacks.join(", "));
       const slug = exp.company.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
       return `
@@ -120,7 +99,7 @@ export async function GET() {
       const title = escapeXml(blog.title);
       const category = escapeXml(blog.category);
       const description = safeCdata(blog.description || "");
-      const techStack = escapeXml(Array.isArray(blog.techstacks) ? blog.techstacks.join(", ") : "");
+      const techStack = escapeXml(blog.techstacks.join(", "));
       const status = escapeXml(blog.status);
       const slug = blog.title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
@@ -160,7 +139,7 @@ export async function GET() {
       href="${escapeXml(`${siteUrl}/rss.xml`)}"
       rel="self"
       type="application/rss+xml"
-      />
+    />
 
     <category>Technology</category>
     <category>Flutter</category>
@@ -206,4 +185,3 @@ export async function GET() {
     },
   });
 }
-
