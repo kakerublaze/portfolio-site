@@ -1,11 +1,25 @@
 import React, { useState, useEffect } from "react";
-import { intros } from "@/constants";
+import { db } from "@/lib/firebase";
+import { doc, getDoc } from "firebase/firestore";
 
 const FloatingBubble = () => {
   const [randomText, setRandomText] = useState("");
+  const [intros, setIntros] = useState(["Loading..."]);
 
   useEffect(() => {
-    setRandomText(getRandomIntro());
+    const fetchIntros = async () => {
+      const docRef = doc(db, "config", "main");
+      const docSnap = await getDoc(docRef);
+      if (docSnap.exists() && docSnap.data().intros?.length > 0) {
+        const fetchedIntros = docSnap.data().intros;
+        setIntros(fetchedIntros);
+        setRandomText(fetchedIntros[Math.floor(Math.random() * fetchedIntros.length)]);
+      } else {
+        setIntros(["Taher Dodia"]);
+        setRandomText("Taher Dodia");
+      }
+    };
+    fetchIntros();
   }, []);
 
   const getRandomIntro = () => {

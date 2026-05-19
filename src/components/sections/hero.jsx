@@ -1,13 +1,23 @@
 "use client";
 import ContactDialog from "@/components/layout/contact-dialog";
 import { Rss } from "lucide-react";
+import dynamic from "next/dynamic";
 import { Zen_Dots } from "next/font/google";
 import Link from "next/link";
-import { FaDiscord, FaGithub, FaInstagram } from "react-icons/fa6";
+import { FaDiscord, FaGithub, FaInstagram, FaLinkedin } from "react-icons/fa6";
 import { IoIosMail } from "react-icons/io";
-import GitHubStreak from "../Streaks";
+const GitHubStreak = dynamic(() => import("../Streaks"), { ssr: false });
 const zenDots = Zen_Dots({ subsets: ["latin"], weight: "400" });
-const Hero = () => {
+const Hero = ({ aboutMe, socials }) => {
+  // Mapping of social platform keys to their respective icons
+  const socialIcons = {
+    github: <FaGithub size="24px" className="opacity-60 hover:opacity-100" />,
+    instagram: <FaInstagram size="24px" className="opacity-60 hover:opacity-100" />,
+    linkedin: <FaLinkedin size="24px" className="opacity-60 hover:opacity-100" />,
+    mail: <IoIosMail size="24px" className="opacity-60 hover:opacity-100" />,
+    discord: <FaDiscord size="24px" className="opacity-60 hover:opacity-100" />,
+  };
+
   return (
     <div className="mx-auto flex flex-col gap-10 md:max-w-5xl">
       <div className="flex flex-col justify-center gap-10 md:flex-row md:justify-between">
@@ -15,55 +25,60 @@ const Hero = () => {
           <div
             className={`mb-6 flex flex-col gap-y-2 text-center md:text-start ${zenDots.className}`}
           >
-            <h1 className={`text-3xl font-bold md:text-4xl`}>Taher Dodia</h1>
+            <h1 className={`text-3xl font-bold md:text-4xl`}>
+              {aboutMe?.title || "Taher Dodia"}
+            </h1>
             <h2 className={`text-sm font-medium md:text-xl`}>
-              Flutter Dev | Backend in Progress
+              {aboutMe?.subtitle || "Flutter Dev | Backend in Progress"}
             </h2>
             <p className={`${zenDots.className} text-sm md:text-base`}>
-              I build production-ready mobile applications with a strong focus
-              on clean UI/UX, performance, and real-world usability. I primarily
-              work with Flutter and enjoy exploring backend systems and applied
-              computer vision in products.
+              {aboutMe?.shortDescription ||
+                "I build production-ready mobile applications..."}
             </p>
           </div>
           <div
             className={`flex flex-col space-y-4 md:flex-row md:space-x-4 md:space-y-0 ${zenDots.className}`}
           >
             <ContactDialog />
-            {/* <Button
-              size="lg"
-              className="w-full md:w-48"
-              onClick={() => {
-                navigator.clipboard.writeText("npx taherdev");
-                toast({
-                  title: "Copied to clipboard",
-                  description: "npx taherdev",
-                  status: "success",
-                });
-              }}
-            >
-              npx taherdev <FaClipboard className="ml-2" size="14px" />
-            </Button> */}
           </div>
-          <div className="mt-10 flex justify-center space-x-5 md:justify-start">
-            <a href="https://github.com/kakerublaze" target="_blank">
-              <FaGithub size="24px" className="opacity-60 hover:opacity-100" />
-            </a>
-            <a href="https://www.instagram.com/taher.dodia_/" target="_blank">
-              <FaInstagram
-                size="24px"
-                className="opacity-60 hover:opacity-100"
-              />
-            </a>
-            <a href="mailto:taherdodiya87@gmail.com" target="_blank">
-              <IoIosMail size="24px" className="opacity-60 hover:opacity-100" />
-            </a>
-            <a
-              href="https://discord.com/users/719846663715553291"
-              target="_blank"
-            >
-              <FaDiscord size="24px" className="opacity-60 hover:opacity-100" />
-            </a>
+          <div className="mt-10 flex flex-wrap justify-center gap-5 md:justify-start">
+            {socials ? (
+              Object.entries(socials).map(([platform, url]) => (
+                <a key={platform} href={url} target="_blank" rel="noopener noreferrer">
+                  {socialIcons[platform.toLowerCase()] || <FaGithub size="24px" className="opacity-60 hover:opacity-100" />}
+                </a>
+              ))
+            ) : (
+              <>
+                <a href="https://github.com/kakerublaze" target="_blank">
+                  <FaGithub size="24px" className="opacity-60 hover:opacity-100" />
+                </a>
+                <a
+                  href="https://www.linkedin.com/in/taher-dodia-382b30257/"
+                  target="_blank"
+                >
+                  <FaLinkedin
+                    size="24px"
+                    className="opacity-60 hover:opacity-100"
+                  />
+                </a>
+                <a href="https://www.instagram.com/taher.dodia_/" target="_blank">
+                  <FaInstagram
+                    size="24px"
+                    className="opacity-60 hover:opacity-100"
+                  />
+                </a>
+                <a href="mailto:taherdodiya87@gmail.com" target="_blank">
+                  <IoIosMail size="24px" className="opacity-60 hover:opacity-100" />
+                </a>
+                <a
+                  href="https://discord.com/users/719846663715553291"
+                  target="_blank"
+                >
+                  <FaDiscord size="24px" className="opacity-60 hover:opacity-100" />
+                </a>
+              </>
+            )}
             <Link
               href="/rss.xml"
               target="_blank"
@@ -82,19 +97,9 @@ const Hero = () => {
           >
             About Me
           </h5>
-          <p className="mb-4 text-sm md:text-lg">
-            I’m a mobile application developer with 3+ years of experience
-            building production-grade Android and iOS applications. My core
-            expertise lies in Flutter, where I focus on clean architecture,
-            scalable codebases, and intuitive user experiences.
-            <br />
-            <br />
-            I’ve worked on real-world and enterprise applications across safety,
-            SaaS, health, and consumer domains, shipping apps used in production
-            environments. Alongside mobile development, I’m actively
-            strengthening my backend fundamentals using Firebase, Node.js, and
-            REST APIs to better understand end-to-end systems and product
-            architecture.
+          <p className="mb-4 whitespace-pre-wrap text-sm md:text-lg">
+            {aboutMe?.longDescription ||
+              "I'm a mobile application developer..."}
           </p>
         </div>
       </div>

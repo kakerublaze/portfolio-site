@@ -80,7 +80,25 @@ export const metadata = {
 };
 const goldmanFont = Goldman({ subsets: ["latin"], weight: "400" });
 
-export default function RootLayout({ children }) {
+import { db } from "@/lib/firebase";
+import { doc, getDoc } from "firebase/firestore";
+
+async function getConfig() {
+  try {
+    const docRef = doc(db, "config", "main");
+    const docSnap = await getDoc(docRef);
+    if (docSnap.exists()) {
+      return docSnap.data();
+    }
+  } catch (error) {
+    console.error("Error fetching config:", error);
+  }
+  return { navLinks: [], intros: [], aboutMe: {} };
+}
+
+import InteractiveBackground from "@/components/InteractiveBackground";
+
+export default async function RootLayout({ children }) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Person",
@@ -91,6 +109,9 @@ export default function RootLayout({ children }) {
     url: "https://taher-dodia.web.app",
     image: "https://taher-dodia.web.app/opengraph.png",
   };
+
+  const config = await getConfig();
+  const visibleNavLinks = config.navLinks?.filter(link => link.isVisible) || [];
 
   return (
     <html lang="en" suppressHydrationWarning>
@@ -109,8 +130,9 @@ export default function RootLayout({ children }) {
           enableSystem
           disableTransitionOnChange
         >
-          <div className="grid min-h-[100dvh] grid-rows-[auto_1fr_auto] overflow-x-hidden">
-            <NavigationBar />
+          <div className="grid min-h-[100dvh] grid-rows-[auto_1fr_auto] overflow-x-hidden relative z-0">
+            <InteractiveBackground />
+            <NavigationBar navLinks={visibleNavLinks} />
             <main className={goldmanFont.className}>
               <OnekoCat />
               {children}

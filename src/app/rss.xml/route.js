@@ -1,27 +1,35 @@
-import { blogs, experiences, projects } from "@/constants";
+import { db } from "@/lib/firebase";
+import { collection, getDocs } from "firebase/firestore";
 import { NextResponse } from "next/server";
 
-/**
- * Escape XML-reserved characters
- */
-function escapeXml(unsafe) {
-  if (!unsafe) return "";
+/* ----------------------------------
+   XML helpers
+---------------------------------- */
+function escapeXml(unsafe = "") {
+  if (typeof unsafe !== 'string') {
+    unsafe = String(unsafe || '');
+  }
   return unsafe.replace(/[<>&'"]/g, (c) => {
     switch (c) {
       case "<":
-        return "&lt;";
+        return "&lt;"; // Fixed
       case ">":
-        return "&gt;";
+        return "&gt;"; // Fixed
       case "&":
-        return "&amp;";
+        return "&amp;"; // Fixed
       case "'":
-        return "&apos;";
+        return "&apos;"; // Fixed
       case '"':
-        return "&quot;";
+        return "&quot;"; // Fixed
       default:
         return c;
     }
   });
+}
+
+// Prevent CDATA breaking if "]]>" appears
+function safeCdata(text = "") {
+  return text.replaceAll("]]>", "]]]]><![CDATA[>");
 }
 
 export async function GET() {
@@ -29,15 +37,34 @@ export async function GET() {
     process.env.NEXT_PUBLIC_SITE_URL || "https://taher-dodia.web.app";
   const now = new Date().toUTCString();
 
+  let projects = [];
+  let experiences = [];
+  let blogs = [];
+
+  try {
+    const projSnap = await getDocs(collection(db, "projects"));
+    projects = projSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+    const expSnap = await getDocs(collection(db, "experiences"));
+    experiences = expSnap.docs.map(doc => ({ id: doc.id, ...doc.data() })).sort((a, b) => (a.order || 0) - (b.order || 0));
+
+    const blogSnap = await getDocs(collection(db, "blogs"));
+    blogs = blogSnap.docs.map(doc => ({ id: doc.id, ...doc.data() })).sort((a, b) => (a.order || 0) - (b.order || 0));
+  } catch (e) {
+    console.error("Error fetching RSS data from Firestore:", e);
+  }
+
   /* ---------------- Projects ---------------- */
   const projectItems = projects
     .map((project) => {
       const title = escapeXml(project.title);
       const category = escapeXml(project.category);
-      const description = project.description || "";
-      const techStack = escapeXml(project.techstacks.join(", "));
+      const description = safeCdata(project.description || "");
+      const techStack = escapeXml(Array.isArray(project.techstacks) ? project.techstacks.join(", ") : "");
       const status = escapeXml(project.status);
+
       const link = escapeXml(project.link || `${siteUrl}/projects`);
+
       const guid = escapeXml(
         project.link ||
           `${siteUrl}/projects#${project.title
@@ -67,8 +94,8 @@ export async function GET() {
       const role = escapeXml(exp.role);
       const company = escapeXml(exp.company);
       const year = escapeXml(exp.year);
-      const responsibility = exp.responsibility || "";
-      const techStacks = escapeXml(exp.techstacks.join(", "));
+      const responsibility = safeCdata(exp.responsibility || "");
+      const techStacks = escapeXml(Array.isArray(exp.techstacks) ? exp.techstacks.join(", ") : "");
       const slug = exp.company.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
       return `
@@ -79,8 +106,8 @@ export async function GET() {
           <p>${responsibility}</p>
           <p><strong>Technologies:</strong> ${techStacks}</p>
         ]]></description>
-        <link>${siteUrl}/experience</link>
-        <guid>${siteUrl}/experience#${slug}</guid>
+        <link>${escapeXml(`${siteUrl}/experience`)}</link>
+        <guid>${escapeXml(`${siteUrl}/experience#${slug}`)}</guid>
         <pubDate>${now}</pubDate>
         <category>Experience</category>
       </item>`;
@@ -92,8 +119,8 @@ export async function GET() {
     .map((blog) => {
       const title = escapeXml(blog.title);
       const category = escapeXml(blog.category);
-      const description = blog.description || "";
-      const techStack = escapeXml(blog.techstacks.join(", "));
+      const description = safeCdata(blog.description || "");
+      const techStack = escapeXml(Array.isArray(blog.techstacks) ? blog.techstacks.join(", ") : "");
       const status = escapeXml(blog.status);
       const slug = blog.title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
@@ -106,8 +133,8 @@ export async function GET() {
           <p><strong>Topics:</strong> ${techStack}</p>
           <p><strong>Status:</strong> ${status}</p>
         ]]></description>
-        <link>${siteUrl}/blogs</link>
-        <guid>${siteUrl}/blogs#${slug}</guid>
+        <link>${escapeXml(`${siteUrl}/blogs`)}</link>
+        <guid>${escapeXml(`${siteUrl}/blogs#${slug}`)}</guid>
         <pubDate>${now}</pubDate>
         <category>Blogs</category>
       </item>`;
@@ -125,11 +152,15 @@ export async function GET() {
       This feed includes projects, professional experience, and engineering blogs.
     ]]></description>
 
-    <link>${siteUrl}</link>
+    <link>${escapeXml(siteUrl)}</link>
     <language>en-us</language>
     <lastBuildDate>${now}</lastBuildDate>
 
-    <atom:link href="${siteUrl}/rss.xml" rel="self" type="application/rss+xml"/>
+    <atom:link
+      href="${escapeXml(`${siteUrl}/rss.xml`)}"
+      rel="self"
+      type="application/rss+xml"
+      />
 
     <category>Technology</category>
     <category>Flutter</category>
@@ -144,8 +175,8 @@ export async function GET() {
         <p>Hi, I’m Taher Dodia — a Flutter developer focused on building real-world mobile applications.</p>
         <p>This RSS feed automatically updates with my latest work and writing.</p>
       ]]></description>
-      <link>${siteUrl}</link>
-      <guid>${siteUrl}#about</guid>
+      <link>${escapeXml(siteUrl)}</link>
+      <guid>${escapeXml(`${siteUrl}#about`)}</guid>
       <pubDate>${now}</pubDate>
       <category>About</category>
     </item>
@@ -155,12 +186,12 @@ export async function GET() {
     ${blogItems}
 
     <item>
-      <title>Contact & Collaboration</title>
+      <title>Contact and Connect</title>
       <description><![CDATA[
         <p>If you are interested in collaborating or discussing opportunities, feel free to reach out.</p>
       ]]></description>
-      <link>${siteUrl}#contact</link>
-      <guid>${siteUrl}#contact</guid>
+      <link>${escapeXml(`${siteUrl}#contact`)}</link>
+      <guid>${escapeXml(`${siteUrl}#contact`)}</guid>
       <pubDate>${now}</pubDate>
       <category>Contact</category>
     </item>
@@ -175,3 +206,4 @@ export async function GET() {
     },
   });
 }
+
