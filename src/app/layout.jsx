@@ -122,7 +122,7 @@ export default async function RootLayout({ children }) {
               <OnekoCat />
               {children}
             </main>
-            <Footer />
+            <Footer socials={config.socials} />
             <Toaster />
           </div>
         
