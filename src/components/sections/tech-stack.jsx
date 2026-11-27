@@ -9,13 +9,11 @@ import {
   SiSwift, SiKotlin, SiHtml5, SiCss3, SiSass, SiBootstrap, SiMui, SiChakraui,
   SiAmazonwebservices, SiKubernetes, SiTerraform, SiVercel, SiNetlify,
   SiHeroku, SiSupabase, SiPrisma, SiGraphql, SiMysql, SiSqlite, SiRedis, SiGit,
-  SiGitlab, SiFigma, SiWordpress, SiShopify, SiVite, SiRedux
+  SiGitlab, SiFigma, SiWordpress, SiShopify, SiVite, SiRedux,
+  SiPostman, SiJira, SiSocketdotio, SiGooglemaps, SiRazorpay, SiAstro
 } from "react-icons/si";
 import { FaCode, FaJava } from "react-icons/fa6";
 import { TbBrandCSharp, TbBrandAzure } from "react-icons/tb";
-import { Zen_Dots } from "next/font/google";
-
-const zenDots = Zen_Dots({ subsets: ["latin"], weight: "400" });
 
 export const techIconMap = {
   "flutter": <SiFlutter className="text-[#02569B]" />,
@@ -94,39 +92,52 @@ export const techIconMap = {
   "shopify": <SiShopify className="text-[#7AB55C]" />,
   "vite": <SiVite className="text-[#646CFF]" />,
   "redux": <SiRedux className="text-[#764ABC]" />,
+  "postman": <SiPostman className="text-[#FF6C37]" />,
+  "jira": <SiJira className="text-[#0052CC]" />,
+  "socket.io": <SiSocketdotio className="text-black dark:text-white" />,
+  "google maps": <SiGooglemaps className="text-[#4285F4]" />,
+  "razorpay": <SiRazorpay className="text-[#0C2451] dark:text-[#3395FF]" />,
+  "astro": <SiAstro className="text-[#FF5D01]" />,
+  "sql": <SiMysql className="text-[#4479A1]" />,
 };
 
-const TechStack = ({ techs }) => {
-  const displayTechs = techs && techs.length > 0 ? techs : [
-    "Flutter", "Dart", "Firebase", "Next.js", "Node.js", "React", "TypeScript", "JavaScript"
-  ];
+import { SectionTitle, Star } from "@/components/fx";
 
-  return (
-    <section className="mt-16">
-      <h2 className={`${zenDots.className} mb-8 text-2xl font-bold md:text-3xl`}>
-        Tech Stack
-      </h2>
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-        {displayTechs.map((tech) => {
-          const techName = typeof tech === 'string' ? tech : tech.name;
-          const icon = typeof tech === 'object' && tech.icon ? tech.icon : (techIconMap[techName.toLowerCase()] || <FaCode className="text-pink-500 dark:text-yellow-500" />);
-          
-          return (
-            <div
-              key={techName}
-              className="group flex items-center gap-3 rounded-xl border-2 border-black bg-white p-3 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none dark:border-white dark:bg-zinc-900 dark:shadow-[4px_4px_0px_0px_rgba(255,255,255,1)]"
-            >
-              <div className="text-2xl transition-transform group-hover:scale-110">
-                {icon}
-              </div>
-              <span className="text-sm font-medium">{techName}</span>
-            </div>
-          );
-        })}
+const nameOf = (t) => (typeof t === "string" ? t : t.name);
+
+const Chip = ({ tech }) => (
+  <span className="mx-1 inline-flex shrink-0 items-center gap-2 rounded-full border bg-card px-3 py-1.5 text-xs sm:mx-1.5 sm:px-4 sm:py-2 sm:text-sm transition-colors hover:border-signal/50">
+    <span className="text-lg">{techIconMap[nameOf(tech).toLowerCase()] || <FaCode className="text-signal" />}</span>
+    {nameOf(tech)}
+  </span>
+);
+
+const TechStack = ({ techs = [] }) => (
+  <section>
+    <SectionTitle n="02" className="mb-8 md:mb-12">
+      The <span className="serif grad-text">toolbox</span>
+    </SectionTitle>
+    <div className="-mx-5 flex flex-col gap-4 md:-mx-8 md:gap-6">
+      {/* Content doubled so translateX(-50%) loops seamlessly */}
+      <div className="marquee-wrap overflow-hidden border-y py-4 md:py-5">
+        <div className="marquee" style={{ "--speed": "60s" }}>
+          {[...techs, ...techs].map((t, i) => (
+            <span key={i} className="flex shrink-0 items-center gap-5 pr-5 text-4xl leading-none tracking-tighter sm:gap-8 sm:pr-8 sm:text-6xl md:text-8xl">
+              <span className={i % 2 ? "serif text-foreground/80" : "font-semibold"}>{nameOf(t)}</span>
+              <Star className="h-5 w-5 text-signal sm:h-7 sm:w-7 md:h-9 md:w-9" />
+            </span>
+          ))}
+        </div>
       </div>
-    </section>
-  );
-};
+      <div className="marquee-wrap overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_10%,black_90%,transparent)]">
+        <div className="marquee marquee-reverse" style={{ "--speed": "45s" }}>
+          {[...techs, ...techs].map((t, i) => (
+            <Chip key={i} tech={t} />
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+);
 
 export default TechStack;
-

@@ -1,120 +1,101 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
-import { Button } from "@/components/ui/button";
-import Toggle from "@/components/toggle";
+import { Clock, Star } from "@/components/fx";
+import { startScroll, stopScroll } from "@/components/motion";
 
-import { FaArrowRight, FaBars, FaXmark } from "react-icons/fa6";
-import {Press_Start_2P, Zen_Dots} from "next/font/google"
-const pressStartFont = Press_Start_2P({subsets: ["latin"], weight : "400"});
-const zenDots = Zen_Dots({subsets: ["latin"], weight : "400"});
+const isActive = (pathname, path) => (path === "/" ? pathname === "/" : pathname.startsWith(path));
+
 const NavigationBar = ({ navLinks = [] }) => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const navMenuRef = useRef(null);
+  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
 
-  const toggleMenu = () => {
-    setIsMenuOpen(!isMenuOpen);
-  };
-
+  useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
-    const handleResize = () => {
-      if (isMenuOpen && window.innerWidth >= 1024) {
-        setIsMenuOpen(false);
-      }
-    };
-
-    window.addEventListener("resize", handleResize);
-
-    return () => {
-      window.removeEventListener("resize", handleResize);
-    };
-  }, [isMenuOpen]);
-
-  useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (
-        isMenuOpen &&
-        navMenuRef.current &&
-        !navMenuRef.current.contains(e.target)
-      ) {
-        setIsMenuOpen(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [isMenuOpen]);
+    document.body.style.overflow = open ? "hidden" : "";
+    open ? stopScroll() : startScroll();
+    const esc = (e) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", esc);
+    return () => window.removeEventListener("keydown", esc);
+  }, [open]);
 
   return (
-    <>
-      <div className="container z-20 flex justify-between gap-5 py-8">
-        <Toggle />
-        <nav className="max-container flex items-center justify-end">
-          <div className="hidden md:block">
-            <ul className= {` flex flex-1 items-center gap-14 max-lg:hidden`}>
-              {navLinks.map((navLink, index) => {
-                return (
-                  <li key={index} className={` ${pressStartFont.className} uppercase`}>
-                    <Link href={navLink.path}>
-                      <p className="text-md font-cera">{navLink.name}</p>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-          <Button
-            variant="ghost"
-            className="hidden max-lg:block"
-            onClick={toggleMenu}
+    <header className="sticky top-0 z-50 px-3 pt-3 md:px-5">
+      <nav className="relative z-50 mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-full border bg-background/70 py-2 pl-4 pr-2 backdrop-blur-xl">
+        <Link href="/" className="group flex items-center gap-2" aria-label="Home">
+          <Star className="h-5 w-5 text-signal transition-transform duration-700 group-hover:rotate-180" />
+          <span className="text-[15px] font-semibold tracking-tight">
+            taher <span className="serif text-[17px] text-muted-foreground">dodia</span>
+          </span>
+        </Link>
+
+        <ul className="hidden items-center gap-6 md:flex lg:gap-8">
+          {navLinks.map(({ path, name }) => {
+            const active = isActive(pathname, path);
+            return (
+              <li key={path} className="relative">
+                <Link
+                  href={path}
+                  aria-current={active ? "page" : undefined}
+                  className={`ulink text-sm transition-colors ${active ? "text-foreground" : "text-foreground/55 hover:text-foreground"}`}
+                >
+                  {name}
+                </Link>
+                {active && <span className="absolute -bottom-2 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-grad" />}
+              </li>
+            );
+          })}
+        </ul>
+
+        <div className="flex items-center gap-1">
+          <span className="label mr-2 hidden lg:inline">
+            Surat · <Clock />
+          </span>
+          <button
+            className="flex h-10 items-center rounded-full bg-foreground px-4 text-sm font-medium text-background md:hidden"
+            onClick={() => setOpen((o) => !o)}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
           >
-            {isMenuOpen ? <FaXmark size="20px" /> : <FaBars size="20px" />}
-          </Button>
-        </nav>
+            {open ? "Close" : "Menu"}
+          </button>
+        </div>
+      </nav>
+
+      {/* Tap anywhere outside the menu to close it */}
+      {open && <div aria-hidden className="fixed inset-0 z-30 bg-black/40 md:hidden" onClick={() => setOpen(false)} />}
+
+      <div
+        id="mobile-menu"
+        className={`fixed inset-x-3 top-[4.5rem] z-40 rounded-3xl bg-grad px-5 py-4 text-[#0f0e0d] transition-[clip-path] duration-500 [transition-timing-function:cubic-bezier(0.76,0,0.24,1)] md:hidden ${
+          open ? "[clip-path:inset(0_0_0%_0_round_24px)]" : "pointer-events-none [clip-path:inset(0_0_100%_0_round_24px)]"
+        }`}
+        // inert (not aria-hidden): hides AND unfocuses the closed menu, so a
+        // still-focused link never ends up inside an aria-hidden region.
+        inert={open ? undefined : ""}
+      >
+        <ul className="flex flex-col">
+          {navLinks.map(({ path, name }, i) => (
+            <li key={path} className="overflow-hidden border-b border-black/15 last:border-0">
+              <Link
+                href={path}
+                className={`flex items-baseline justify-between py-2.5 transition-transform duration-500 ${open ? "translate-y-0" : "translate-y-full"}`}
+                style={{ transitionDelay: open ? `${150 + i * 50}ms` : "0ms" }}
+              >
+                <span className={`text-3xl font-semibold tracking-tight ${isActive(pathname, path) ? "serif" : ""}`}>{name}</span>
+                <span className="font-mono text-xs">0{i + 1}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 font-mono text-[10px] uppercase tracking-widest opacity-70">
+          Surat · <Clock />
+        </p>
       </div>
-      <AnimatePresence>
-        {isMenuOpen && (
-          <motion.nav
-            ref={navMenuRef}
-            initial={{ translateX: "100%" }}
-            animate={{ translateX: "0%" }}
-            exit={{ translateX: "100%" }}
-            transition={{
-              duration: 0.3,
-              type: "tween",
-              ease: "easeInOut",
-            }}
-            style={{ overflow: "hidden" }}
-            className="fixed right-0 z-10 flex h-screen w-[100%] border-primary bg-background"
-          >
-            <ul className="mx-auto flex h-full flex-col items-center justify-center gap-10 lg:hidden">
-              {navLinks.map((navLink, index) => {
-                return (
-                  <li key={index} className={`${pressStartFont.className}  uppercase`}>
-                    <Link href={navLink.path}>
-                      <p
-                        className="font-cera text-2xl"
-                        onClick={() => {
-                          setIsMenuOpen(false);
-                        }}
-                      >
-                        {navLink.name}
-                      </p>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </motion.nav>
-        )}
-      </AnimatePresence>
-    </>
+    </header>
   );
 };
 

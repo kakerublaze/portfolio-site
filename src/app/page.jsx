@@ -1,100 +1,75 @@
-import Layout from "@/components/layout/layout";
-import Hero from "@/components/sections/hero";
-import ProjectCard from "@/components/sections/projects";
-import TechStack from "@/components/sections/tech-stack";
-import { db } from "@/lib/firebase";
-import { doc, getDoc, collection, getDocs, limit, query } from "firebase/firestore";
-import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { FaArrowRight } from "react-icons/fa6";
-import { Zen_Dots } from "next/font/google";
 
-const zenDots = Zen_Dots({ subsets: ["latin"], weight: "400" });
+import { Reveal, SectionTitle } from "@/components/fx";
+import ContactDialog from "@/components/layout/contact-dialog";
+import Layout from "@/components/layout/layout";
+import Timeline from "@/components/layout/timeline";
+import Hero from "@/components/sections/hero";
+import { FeaturedScroll } from "@/components/sections/projects";
+import TechStack from "@/components/sections/tech-stack";
+import { getConfig, getExperiences, getProjects } from "@/lib/data";
 
 export const metadata = {
   title: "Taher Dodia | Portfolio",
 };
 
-export const revalidate = 60;
+const More = ({ href, children }) => (
+  <Link href={href} className="ulink group inline-flex shrink-0 items-center gap-2 text-sm">
+    {children} <FaArrowRight size={11} className="transition-transform group-hover:translate-x-1" />
+  </Link>
+);
 
-async function getConfig() {
-  try {
-    const docRef = doc(db, "config", "main");
-    const docSnap = await getDoc(docRef);
-    if (docSnap.exists()) {
-      return docSnap.data();
-    }
-  } catch (error) {
-    console.error("Error fetching config:", error);
-  }
-  return { aboutMe: {}, techStack: [], socials: {} };
-}
-
-async function getFeaturedProjects() {
-  try {
-    const projectsRef = collection(db, "projects");
-    // Only fetch projects that are explicitly marked for display on home
-    // If no projects have this flag, fallback to any 3 (optional, but user asked for 'visible')
-    const querySnapshot = await getDocs(projectsRef);
-    const projects = [];
-    querySnapshot.forEach((doc) => {
-      const data = doc.data();
-      if (data.showOnHome === true || data.isVisible === true) {
-        projects.push({ id: doc.id, ...data });
-      }
-    });
-    
-    // Sort if needed, or just return the filtered ones
-    return projects;
-  } catch (error) {
-    console.error("Error fetching featured projects:", error);
-    return [];
-  }
-}
-
-export default async function About() {
-  const [config, projects] = await Promise.all([
-    getConfig(),
-    getFeaturedProjects()
-  ]);
+export default async function Home() {
+  const [config, projects, experiences] = await Promise.all([getConfig(), getProjects(), getExperiences()]);
+  const featured = projects.filter((p) => p.showOnHome || p.isVisible);
 
   return (
-    <div className="overflow-x-hidden">
-      <Layout>
-        <div className="flex flex-col gap-16">
-          <Hero aboutMe={config.aboutMe} socials={config.socials} />
-          
-          <TechStack techs={config.techStack} />
+    <Layout>
+      <div className="flex flex-col gap-20 md:gap-44">
+        <Hero aboutMe={config.aboutMe} socials={config.socials} intros={config.intros} stats={config.stats} />
 
-          <section>
-            <div className="mb-8 flex items-center justify-between">
-              <h2 className={`${zenDots.className} text-2xl font-bold md:text-3xl`}>
-                Featured Projects
-              </h2>
-              <Link href="/projects">
-                <Button variant="outline" className="hidden md:flex">
-                  View All <FaArrowRight className="ml-2" size="14px" />
-                </Button>
-              </Link>
-            </div>
-            
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {projects.map((project) => (
-                <ProjectCard key={project.id} {...project} />
-              ))}
-            </div>
+        <TechStack techs={config.techStack} />
 
-            <div className="mt-8 flex justify-center md:hidden">
-              <Link href="/projects" className="w-full">
-                <Button variant="outline" className="w-full">
-                  View All Projects <FaArrowRight className="ml-2" size="14px" />
-                </Button>
-              </Link>
-            </div>
-          </section>
-        </div>
-      </Layout>
-    </div>
+        <FeaturedScroll projects={featured} total={projects.length} />
+
+        <section>
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-3 md:mb-14">
+            <SectionTitle n="04">
+              Where I&apos;ve <span className="serif grad-text">been</span>
+            </SectionTitle>
+            <More href="/experience">Full story</More>
+          </div>
+          <Timeline items={experiences} />
+        </section>
+
+        <section className="flex flex-col items-center text-center">
+          <p className="label mb-6 md:mb-8">(05) — Next up</p>
+          <Reveal
+            as="h2"
+            lines={[
+              "Got an idea?",
+              <>
+                Let&apos;s <span className="serif grad-text">ship it</span>.
+              </>,
+            ]}
+            className="text-[clamp(2.25rem,8vw,7rem)] leading-[0.95] tracking-[-0.05em]"
+          />
+          <p data-fade className="mx-auto mt-6 max-w-md text-muted-foreground">
+            Open to remote roles and freelance builds. Flutter, React Native or Kotlin, from first sketch to store listing.
+          </p>
+          <div data-fade data-delay="0.15" className="mt-10 md:mt-12">
+            <span data-magnetic className="inline-block">
+              <ContactDialog>
+                <button className="beam group relative flex h-36 w-36 items-center justify-center overflow-hidden rounded-full bg-grad text-lg font-medium text-[#0f0e0d] transition-transform duration-500 hover:scale-105 sm:h-40 sm:w-40 md:h-48 md:w-48">
+                  <span className="absolute inset-0 translate-y-full rounded-full bg-foreground transition-transform duration-500 [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0" />
+                  <span className="relative transition-colors duration-500 group-hover:text-background">Say hi ↗</span>
+                </button>
+              </ContactDialog>
+            </span>
+          </div>
+        </section>
+      </div>
+    </Layout>
   );
 }
-

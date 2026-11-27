@@ -10,24 +10,18 @@ const config = {
   theme: {
     container: {
       center: true,
-      padding: "2rem",
+      padding: { DEFAULT: "1.25rem", md: "2rem" },
       screens: {
-        "2xl": "1400px",
+        "2xl": "1200px",
       },
     },
     extend: {
       fontFamily: {
-        inter: ["var(--font-inter)"],
-        cera: ["var(--font-cera)"],
-      },
-      fontSize: {
-        sm: "0.8rem",
-        base: "1rem",
-        xl: "1.25rem",
-        "2xl": "1.563rem",
-        "3xl": "1.953rem",
-        "4xl": "2.441rem",
-        "5xl": "3.052rem",
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        display: ["var(--font-sans)", "system-ui", "sans-serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "monospace"],
+        serif: ["var(--font-serif)", "Georgia", "serif"],
+        cera: ["var(--font-sans)", "system-ui", "sans-serif"],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -35,7 +29,11 @@ const config = {
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
-        "tx-accent": "hsl(Var(--accent-text))",
+        "tx-accent": "hsl(var(--accent-text))",
+        signal: "hsl(var(--signal) / <alpha-value>)",
+        lilac: "hsl(var(--lilac) / <alpha-value>)",
+        pink: "hsl(var(--pink) / <alpha-value>)",
+        main: "hsl(var(--signal))",
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
@@ -66,7 +64,7 @@ const config = {
         },
       },
       borderRadius: {
-        base: "4px",
+        base: "0.75rem",
       },
       boxShadow: {
         dark: "4px 4px 0px 0px rgba(0,0,0,1)",

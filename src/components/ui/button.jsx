@@ -5,20 +5,23 @@ import { cva } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center text-primary justify-center whitespace-nowrap rounded-base text-sm font-cera ring-offset-white transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+  "group/btn relative inline-flex items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-full font-sans text-sm font-medium tracking-tight transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 active:scale-[0.97]",
   {
     variants: {
       variant: {
         default:
-          "bg-main border-2 border-primary shadow-dark dark:shadow-light hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none dark:hover:translate-x-boxShadowX dark:hover:translate-y-boxShadowY dark:hover:shadow-none",
-        noShadow: "bg-main border-2 border-black",
-        link: "underline-offset-4 hover:underline",
-        neutral: "bg-white border-2 border-black",
+          "bg-grad text-[#0f0e0d] hover:shadow-[0_8px_30px_-6px_hsl(var(--signal)/0.6)] hover:brightness-110",
+        outline:
+          "border border-foreground/20 bg-background/30 text-foreground backdrop-blur hover:border-foreground hover:bg-foreground hover:text-background",
+        ghost: "text-foreground hover:bg-foreground/10",
+        noShadow: "bg-grad text-[#0f0e0d]",
+        link: "text-foreground underline-offset-4 hover:underline",
+        neutral: "border border-foreground/20 bg-card text-foreground",
       },
       size: {
-        default: "h-10 px-4 py-2",
-        sm: "h-9 px-3",
-        lg: "h-11 px-8",
+        default: "h-10 px-5",
+        sm: "h-9 px-4 text-xs",
+        lg: "h-12 px-7 text-base",
         icon: "h-10 w-10",
       },
     },

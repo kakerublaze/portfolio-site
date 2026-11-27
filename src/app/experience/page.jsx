@@ -1,49 +1,40 @@
 import Layout from "@/components/layout/layout";
 import Timeline from "@/components/layout/timeline";
-import { db } from "@/lib/firebase";
-import { collection, getDocs } from "firebase/firestore";
+import { SectionTitle } from "@/components/fx";
+import { getExperiences } from "@/lib/data";
 
 export const metadata = {
   title: "Experience",
 };
 
-export const revalidate = 60; // Optional: revalidate every 60 seconds
-
-async function getExperiences() {
-  try {
-    const querySnapshot = await getDocs(collection(db, "experiences"));
-    const experiences = [];
-    querySnapshot.forEach((doc) => {
-      experiences.push({ id: doc.id, ...doc.data() });
-    });
-    // Sort by the 'order' field so they stay chronological
-    return experiences.sort((a, b) => (a.order || 0) - (b.order || 0));
-  } catch (error) {
-    console.error("Error fetching experiences: ", error);
-    return [];
-  }
-}
-
-const Experience = async () => {
+export default async function Experience() {
   const experiences = await getExperiences();
 
   return (
     <Layout
       showHeader
-      title="Experiences"
-      subtitle="My journey as a software developer all throughout the years"
+      label="(Career) — Dec 2022 → now"
+      title="The"
+      accent="journey"
+      subtitle="Four years of shipping apps, and 880+ students taught along the way."
     >
-      <div>
-        {experiences.length > 0 ? (
-          [...experiences].reverse().map((experience, index) => (
-            <Timeline {...experience} key={experience.id || index} />
-          ))
-        ) : (
-          <p className="mt-8 text-neutral-400">No experiences found. Please add them to your Firebase database.</p>
-        )}
-      </div>
+      <Timeline items={experiences} />
+
+      <section className="mt-16 grid gap-6 md:mt-24 md:grid-cols-12 md:gap-8">
+        <SectionTitle n="Edu" className="md:col-span-4">
+          School <span className="serif">stuff</span>
+        </SectionTitle>
+        <div className="panel p-7 md:col-span-8">
+          <h3 className="text-xl">Bachelor of Computer Applications</h3>
+          <p className="serif mt-1 text-xl text-signal">SDJ International College, Surat</p>
+          <p className="mt-2 font-mono text-xs uppercase tracking-wider text-muted-foreground">
+            2020 – 2023 · CGPA 8.96
+          </p>
+          <p className="mt-4 text-sm text-foreground/75">
+            Plus a vocational course in cyber security (2022) and Python with DSA on LinkedIn Learning.
+          </p>
+        </div>
+      </section>
     </Layout>
   );
-};
-
-export default Experience;
+}

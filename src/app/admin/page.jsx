@@ -2,7 +2,8 @@
 import { useRouter } from "next/navigation";
 
 import { useState, useEffect } from "react";
-import { db } from "@/lib/firebase";
+import { db, getAdminAuth } from "@/lib/firebase";
+import { onAuthStateChanged } from "firebase/auth";
 import { doc, getDoc, updateDoc, collection, addDoc, getDocs, deleteDoc } from "firebase/firestore";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -53,12 +54,11 @@ export default function AdminDashboard() {
   const [newBlog, setNewBlog] = useState({ title: "", category: "", description: "", techstacks: "", status: "draft", link: "", year: "", order: 0 });
 
   useEffect(() => {
-    if (localStorage.getItem("admin_auth") !== "true") {
-      router.push("/admin/login");
-      return;
-    }
-    fetchConfig();
-    fetchListData();
+    return onAuthStateChanged(getAdminAuth(), (user) => {
+      if (!user) return router.push("/admin/login");
+      fetchConfig();
+      fetchListData();
+    });
   }, [router]);
 
   const fetchConfig = async () => {

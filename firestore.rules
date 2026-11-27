@@ -1,0 +1,15 @@
+rules_version = '2';
+// Public can read the portfolio. Only the owner (Firebase Auth UID) can write.
+// 1. Firebase console → Authentication → enable Email/Password → add your user.
+// 2. Copy that user's UID below, then: firebase deploy --only firestore:rules
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner() {
+      return request.auth != null && request.auth.uid == "REPLACE_WITH_YOUR_UID";
+    }
+    match /{collection}/{docId} {
+      allow read: if collection in ["config", "projects", "experiences", "blogs"];
+      allow write: if isOwner() && collection in ["config", "projects", "experiences", "blogs"];
+    }
+  }
+}

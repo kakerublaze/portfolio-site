@@ -13,16 +13,14 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Press_Start_2P, Zen_Dots } from "next/font/google";
 import { FaArrowRight } from "react-icons/fa6";
-const zenDots = Zen_Dots({ subsets: ["latin"], weight: "400" });
-const pressStartFont = Press_Start_2P({ subsets: ["latin"], weight: "400" });
 
 const formSchema = z.object({
-  fullname: z.string().min(1, "Full name is required"),
-  email: z.string().email("Invalid email address"),
-  subject: z.string().min(1, "Subject is required"),
-  body: z.string().min(10, "Message must be at least 10 characters"),
+  fullname: z.string().trim().min(1, "Full name is required").max(100),
+  email: z.string().trim().email("Invalid email address").max(200),
+  subject: z.string().trim().min(1, "Subject is required").max(150),
+  body: z.string().trim().min(10, "Message must be at least 10 characters").max(5000),
+  website: z.string().optional(), // honeypot
 });
 
 const ContactForm = ({ handleOnSubmit, isSubmitting }) => {
@@ -33,6 +31,7 @@ const ContactForm = ({ handleOnSubmit, isSubmitting }) => {
       email: "",
       subject: "",
       body: "",
+      website: "",
     },
   });
 
@@ -42,11 +41,13 @@ const ContactForm = ({ handleOnSubmit, isSubmitting }) => {
 
   return (
     <>
-      <Form {...form} className={`${pressStartFont.className}`}>
+      <Form {...form}>
         <form
           onSubmit={form.handleSubmit(onSubmit)}
-          className={`mt-4 space-y-4 ${pressStartFont.className}`}
+          className={"mt-4 space-y-4"}
         >
+          {/* Honeypot: hidden from people, bots fill it and get silently dropped */}
+          <input type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" {...form.register("website")} />
           <FormField
             control={form.control}
             name="fullname"
@@ -120,23 +121,19 @@ const ContactForm = ({ handleOnSubmit, isSubmitting }) => {
                 disabled={!form.formState.isValid}
                 className="w-full"
               >
-                Submit
+                Send it 🚀
               </Button>
             )}
           </div>
         </form>
       </Form>
       <div className="flex flex-col gap-4">
-        <h1 className={`text-center ${pressStartFont.className} `}>
-          --------OR--------
-        </h1>
-        <a
-          href="https://cal.com/taherdodia"
-          target="_blank"
-          className={`${zenDots.className}`}
-        >
-          <Button size="lg" className="w-full">
-            Schedule a meeting <FaArrowRight className="ml-2" size="14px" />
+        <p className="flex items-center gap-3 font-mono text-xs uppercase text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
+          or
+        </p>
+        <a href="https://cal.com/taherdodia" target="_blank" rel="noopener noreferrer">
+          <Button size="lg" variant="outline" className="w-full">
+            Book a call <FaArrowRight size="14px" />
           </Button>
         </a>
       </div>

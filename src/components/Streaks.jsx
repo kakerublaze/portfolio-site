@@ -20,11 +20,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Press_Start_2P, Zen_Dots } from "next/font/google";
-import { useTheme } from "next-themes";
 
-const pressStartFont = Press_Start_2P({ subsets: ["latin"], weight: "400" });
-const zenDots = Zen_Dots({ subsets: ["latin"], weight: "400" });
 
 const cache = {
   data: {},
@@ -73,7 +69,6 @@ const Streaks = ({
   const [username, setUsername] = useState(initialUsername);
   const [inputUsername, setInputUsername] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const { theme } = useTheme();
   const [streakData, setStreakData] = useState({
     currentStreak: 0,
     longestStreak: 0,
@@ -86,9 +81,6 @@ const Streaks = ({
     const headers = {
       'Accept': 'application/vnd.github.v3+json'
     };
-    if (process.env.NEXT_PUBLIC_GITHUB_TOKEN) {
-      headers['Authorization'] = `token ${process.env.NEXT_PUBLIC_GITHUB_TOKEN}`;
-    }
     return headers;
   };
 
@@ -204,9 +196,9 @@ const Streaks = ({
   };
 
   return (
-    <div className={`${pressStartFont.className} relative m-auto w-full max-w-[calc(100vw-3rem)] md:max-w-4xl overflow-hidden border-4 border-black font-mono shadow-[4px_4px_0px_0px_rgba(128,128,128,0.8)] md:shadow-[8px_8px_0px_0px_rgba(128,128,128,0.8)] dark:border-white ${className} min-w-0`}>
+    <div className={`panel relative w-full min-w-0 overflow-hidden font-mono ${className} min-w-0`}>
       {/* Header */}
-      <div className="relative z-0 border-b-4 border-black dark:border-white p-4 text-black dark:text-white">
+      <div className="relative z-0 border-b border-foreground/20 p-4 text-foreground">
         <div className="flex flex-wrap gap-4 items-center justify-between">
           <h2 className="flex items-center font-black uppercase tracking-tight text-sm md:text-base">
             <Calendar size={20} className="mr-2" />
@@ -215,12 +207,12 @@ const Streaks = ({
 
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
-              <Button variant="outline" size="sm" className={`h-8 ${zenDots.className} border-2 border-black dark:border-white text-black dark:text-white`}>
+              <Button variant="outline" size="sm" className={`h-8 font-display border border-foreground/15 text-foreground`}>
                 <Search size={14} className="mr-1" />
                 <span>@{username}</span>
               </Button>
             </DialogTrigger>
-            <DialogContent className={`border-4 border-black ${pressStartFont.className} dark:border-white text-black dark:text-white`}>
+            <DialogContent className={`border-4 border-foreground/20 text-foreground`}>
               <DialogHeader>
                 <DialogTitle>GITHUB STATS</DialogTitle>
                 <DialogDescription className="text-xs">Enter username to view yearly activity.</DialogDescription>
@@ -230,9 +222,9 @@ const Streaks = ({
                   placeholder="GitHub username"
                   value={inputUsername}
                   onChange={(e) => setInputUsername(e.target.value)}
-                  className="border-2 border-black dark:border-white text-xs"
+                  className="border border-foreground/15 text-xs"
                 />
-                <Button type="submit" className="w-full border-2 border-black dark:border-white">VIEW STATS</Button>
+                <Button type="submit" className="w-full border border-foreground/15">VIEW STATS</Button>
               </form>
             </DialogContent>
           </Dialog>
@@ -246,34 +238,33 @@ const Streaks = ({
         ) : (
           <>
             <div className="grid grid-cols-3 gap-4 mb-6">
-              <div className="flex flex-col items-center border-2 border-black dark:border-white p-2">
+              <div className="flex flex-col items-center border border-foreground/15 p-2">
                 <Flame size={16} className="mb-1" />
                 <span className="text-xl md:text-2xl font-black">{streakData.currentStreak}</span>
                 <span className="text-[8px] md:text-[10px] uppercase">Streak</span>
               </div>
-              <div className="flex flex-col items-center border-2 border-black dark:border-white p-2">
+              <div className="flex flex-col items-center border border-foreground/15 p-2">
                 <Trophy size={16} className="mb-1" />
                 <span className="text-xl md:text-2xl font-black">{streakData.longestStreak}</span>
                 <span className="text-[8px] md:text-[10px] uppercase">Best</span>
               </div>
-              <div className="flex flex-col items-center border-2 border-black dark:border-white p-2">
+              <div className="flex flex-col items-center border border-foreground/15 p-2">
                 <GitCommit size={16} className="mb-1" />
                 <span className="text-xl md:text-2xl font-black">{streakData.totalContributions}</span>
                 <span className="text-[8px] md:text-[10px] uppercase">Stars</span>
               </div>
             </div>
 
-            <div className="w-full max-w-full min-w-0 bg-white/5 dark:bg-black/20 p-4 border-2 border-black dark:border-white overflow-x-auto custom-scrollbar">
+            <div className="w-full max-w-full min-w-0 bg-white/5 dark:bg-black/20 p-4 border border-foreground/15 overflow-x-auto custom-scrollbar">
               <div className="min-w-[700px] flex justify-center">
                 <GitHubCalendar 
                   username={username}
                   fontSize={12}
                   blockSize={12}
                   blockMargin={4}
-                  colorScheme={theme === 'dark' ? 'dark' : 'light'}
+                  colorScheme="dark"
                   theme={{
-                    light: ['#ebedf0', '#9be9a8', '#40c463', '#30a14e', '#216e39'],
-                    dark: ['#161b22', '#0e4429', '#006d32', '#26a641', '#39d353'],
+                    dark: ['#1c1a18', '#4a2414', '#8a3610', '#d24a12', '#ff6a2b'],
                   }}
                 />
               </div>
@@ -283,7 +274,7 @@ const Streaks = ({
       </div>
 
       {/* Footer */}
-      <div className="border-t-4 border-black dark:border-white p-2 text-[8px] font-bold uppercase flex justify-between">
+      <div className="border-t border-foreground/20 p-2 text-[8px] font-bold uppercase flex justify-between">
         <span>LAST UPDATED: {streakData.lastUpdated.toLocaleTimeString()}</span>
         <div className="flex items-center"><Github size={10} className="mr-1" /><span>STATS</span></div>
       </div>

@@ -1,6 +1,7 @@
+"use client";
+
 import { useState } from "react";
 
-import { Press_Start_2P } from "next/font/google";
 import { FaArrowRight } from "react-icons/fa6";
 import { Button } from "../ui/button";
 import {
@@ -13,9 +14,9 @@ import {
 } from "../ui/dialog";
 import { useToast } from "../ui/use-toast";
 import ContactForm from "./contact-form";
-const pressStartFont = Press_Start_2P({ subsets: ["latin"], weight: "400" });
+import { startScroll, stopScroll } from "@/components/motion";
 
-const ContactDialog = () => {
+const ContactDialog = ({ children }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
@@ -42,11 +43,11 @@ const ContactDialog = () => {
       // Show success toast
       toast({
         title: "Message has been sent successfully",
-        description: "Your message has been sent to Discord",
+        description: "I'll get back to you soon.",
       });
 
-      console.log(values);
       setIsOpen(false);
+      startScroll();
     } catch (error) {
       // Show error toast
       toast({
@@ -60,17 +61,25 @@ const ContactDialog = () => {
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+    <Dialog
+      open={isOpen}
+      onOpenChange={(o) => {
+        setIsOpen(o);
+        o ? stopScroll() : startScroll();
+      }}
+    >
       <DialogTrigger asChild>
-        <Button size="lg">
-          Contact Me <FaArrowRight className="ml-2" size="14px" />
-        </Button>
+        {children || (
+          <Button size="lg">
+            Let&apos;s talk <FaArrowRight size="14px" />
+          </Button>
+        )}
       </DialogTrigger>
-      <DialogContent className={`${pressStartFont.className} text-sm`}>
+      <DialogContent data-lenis-prevent className="max-h-[90dvh] w-[calc(100vw-2rem)] max-w-lg overflow-y-auto rounded-3xl text-sm">
         <DialogHeader>
-          <DialogTitle>Contact Me</DialogTitle>
+          <DialogTitle className="font-display text-2xl">Slide into my inbox ✉️</DialogTitle>
           <DialogDescription>
-            Let&apos;s get in touch by sending me a message.
+            Got an app idea, a role, or just want to say hi? I reply fast.
           </DialogDescription>
         </DialogHeader>
         <ContactForm

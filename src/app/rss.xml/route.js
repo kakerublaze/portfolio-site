@@ -1,4 +1,4 @@
-import { blogs, experiences, projects } from "@/constants";
+import { getBlogs, getExperiences, getProjects } from "@/lib/data";
 import { NextResponse } from "next/server";
 
 /* ----------------------------------
@@ -32,6 +32,7 @@ export async function GET() {
   const siteUrl =
     process.env.NEXT_PUBLIC_SITE_URL || "https://taher-dodia.web.app";
   const now = new Date().toUTCString();
+  const [projects, experiences, blogs] = await Promise.all([getProjects(), getExperiences(), getBlogs()]);
 
   /* ---------------- Projects ---------------- */
   const projectItems = projects
@@ -39,7 +40,7 @@ export async function GET() {
       const title = escapeXml(project.title);
       const category = escapeXml(project.category);
       const description = safeCdata(project.description || "");
-      const techStack = escapeXml(project.techstacks.join(", "));
+      const techStack = escapeXml((project.techstacks || []).join(", "));
       const status = escapeXml(project.status);
 
       const link = escapeXml(project.link || `${siteUrl}/projects`);
@@ -74,7 +75,7 @@ export async function GET() {
       const company = escapeXml(exp.company);
       const year = escapeXml(exp.year);
       const responsibility = safeCdata(exp.responsibility || "");
-      const techStacks = escapeXml(exp.techstacks.join(", "));
+      const techStacks = escapeXml((exp.techstacks || []).join(", "));
       const slug = exp.company.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
       return `
@@ -99,7 +100,7 @@ export async function GET() {
       const title = escapeXml(blog.title);
       const category = escapeXml(blog.category);
       const description = safeCdata(blog.description || "");
-      const techStack = escapeXml(blog.techstacks.join(", "));
+      const techStack = escapeXml((blog.techstacks || []).join(", "));
       const status = escapeXml(blog.status);
       const slug = blog.title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
@@ -124,7 +125,7 @@ export async function GET() {
   const rssXml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>${escapeXml("Taher Dodia - Flutter Developer")}</title>
+    <title>${escapeXml("Taher Dodia - Flutter & Mobile App Developer")}</title>
 
     <description><![CDATA[
       Taher Dodia is a Flutter developer building production-grade mobile applications.

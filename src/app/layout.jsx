@@ -1,24 +1,26 @@
 import OnekoCat from "@/components/OnekoCat";
 import Footer from "@/components/sections/footer";
 import NavigationBar from "@/components/sections/navigation";
-import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/toaster";
-import { Goldman } from "next/font/google";
+import { Bricolage_Grotesque, Instrument_Serif, JetBrains_Mono } from "next/font/google";
+import Motion from "@/components/motion";
 import "./globals.css";
 
 export const metadata = {
   title: {
     template: "%s | Taher Dodia",
-    default: "Taher Dodia - Flutter Developer",
+    default: "Taher Dodia · Flutter & Mobile App Developer",
   },
   description:
-    "Hi, I’m Taher Dodia — a Flutter developer focused on building production-grade mobile applications that solve real-world problems.",
+    "Taher Dodia: Flutter & mobile app developer. 4 years, 30+ products shipped, 1M+ downloads across consumer, enterprise, Web3, AI and on-demand apps, plus fast SEO websites.",
   keywords: [
     "Taher Dodia",
     "Flutter Developer",
     "Mobile App Developer",
     "Flutter",
-    "Node.js",
+    "React Native",
+    "Kotlin",
+    "Web Developer",
     "Firebase",
     "Android",
     "iOS",
@@ -41,7 +43,7 @@ export const metadata = {
     },
   },
   icons: {
-    icon: "https://notion-avatar.app/api/svg/eyJmYWNlIjo0LCJub3NlIjozLCJtb3V0aCI6MSwiZXllcyI6MTAsImV5ZWJyb3dzIjoxLCJnbGFzc2VzIjoxMCwiaGFpciI6MzIsImFjY2Vzc29yaWVzIjowLCJkZXRhaWxzIjowLCJiZWFyZCI6MCwiZmxpcCI6MSwiY29sb3IiOiJ0cmFuc3BhcmVudCIsInNoYXBlIjoibm9uZSJ9",
+    icon: "/icon.svg",
     shortcut: "/favicon.ico",
   },
   openGraph: {
@@ -61,12 +63,12 @@ export const metadata = {
       },
     ],
   },
-  instagram: {
+  twitter: {
     card: "summary_large_image",
     title: "Taher Dodia - Flutter Developer",
     description:
       "Flutter developer building scalable, production-ready mobile apps.",
-    images: ["https://taher-dodia.web.app.com/opengraph.png"],
+    images: ["https://taher-dodia.web.app/opengraph.png"],
     creator: "@taher.dodia_",
   },
   alternates: {
@@ -78,34 +80,21 @@ export const metadata = {
     },
   },
 };
-const goldmanFont = Goldman({ subsets: ["latin"], weight: "400" });
+const sans = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-sans", adjustFontFallback: false });
+const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-serif", adjustFontFallback: false });
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
-import { db } from "@/lib/firebase";
-import { doc, getDoc } from "firebase/firestore";
-
-async function getConfig() {
-  try {
-    const docRef = doc(db, "config", "main");
-    const docSnap = await getDoc(docRef);
-    if (docSnap.exists()) {
-      return docSnap.data();
-    }
-  } catch (error) {
-    console.error("Error fetching config:", error);
-  }
-  return { navLinks: [], intros: [], aboutMe: {} };
-}
-
-import InteractiveBackground from "@/components/InteractiveBackground";
+import { getConfig } from "@/lib/data";
 
 export default async function RootLayout({ children }) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Person",
     name: "Taher Dodia",
-    jobTitle: "Flutter Developer",
+    jobTitle: "Flutter & Mobile App Developer",
     description:
-      "Flutter developer specializing in building scalable, production-grade mobile applications.",
+      "Flutter & mobile app developer building consumer apps, enterprise tools and websites.",
+    sameAs: ["https://github.com/kakerublaze", "https://www.linkedin.com/in/taher-dodia"],
     url: "https://taher-dodia.web.app",
     image: "https://taher-dodia.web.app/opengraph.png",
   };
@@ -114,34 +103,29 @@ export default async function RootLayout({ children }) {
   const visibleNavLinks = config.navLinks?.filter(link => link.isVisible) || [];
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={`dark ${sans.variable} ${serif.variable} ${mono.variable}`}>
       <head>
-        <meta name="theme-color" content="#000000" />
-        <meta name="color-scheme" content="dark light" />
+        <meta name="theme-color" content="#0f0e0d" />
+        <meta name="color-scheme" content="dark" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
       <body>
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-        >
-          <div className="grid min-h-[100dvh] grid-rows-[auto_1fr_auto] overflow-x-hidden relative z-0">
-            <InteractiveBackground />
+        
+          <div className="relative z-0 grid min-h-[100dvh] grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr_auto] overflow-x-clip">
+            <div className="bg-aurora" aria-hidden />
+            <Motion />
             <NavigationBar navLinks={visibleNavLinks} />
-            <main className={goldmanFont.className}>
+            <main>
               <OnekoCat />
               {children}
-              {/* <FloatingSkull /> */}
             </main>
             <Footer />
             <Toaster />
           </div>
-        </ThemeProvider>
+        
       </body>
     </html>
   );

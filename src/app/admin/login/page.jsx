@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { signInWithEmailAndPassword } from "firebase/auth";
+import { getAdminAuth } from "@/lib/firebase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,16 +16,18 @@ export default function AdminLogin() {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
-  const handleLogin = (e) => {
+  // Real auth: Firestore rules only allow writes from the owner's UID.
+  const handleLogin = async (e) => {
     e.preventDefault();
     setError("");
-
-    // Client-side static check
-    if (password === process.env.NEXT_PUBLIC_ADMIN_PASSWORD) {
-      localStorage.setItem("admin_auth", "true");
+    setLoading(true);
+    try {
+      await signInWithEmailAndPassword(getAdminAuth(), username, password);
       router.push("/admin");
-    } else {
-      setError("Invalid password");
+    } catch {
+      setError("Invalid email or password");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -39,11 +43,12 @@ export default function AdminLogin() {
         <CardContent>
           <form onSubmit={handleLogin} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="username">Username</Label>
+              <Label htmlFor="username">Email</Label>
               <Input
                 id="username"
-                type="text"
-                placeholder="Username"
+                type="email"
+                autoComplete="username"
+                placeholder="you@example.com"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 required
@@ -54,6 +59,7 @@ export default function AdminLogin() {
               <Input
                 id="password"
                 type="password"
+                autoComplete="current-password"
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}

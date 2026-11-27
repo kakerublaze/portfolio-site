@@ -1,6 +1,7 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
+import { safeUrl } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
   Tooltip,
@@ -161,7 +162,7 @@ const BlogsList = ({ blogs }) => {
                     Under Review <FaArrowRight className="ml-2" size="12px" />
                   </Button>
                 ) : (
-                  <a href={item.link} target="_blank" rel="noopener noreferrer">
+                  <a href={safeUrl(item.link)} target="_blank" rel="noopener noreferrer">
                     <Button size="sm">
                       View Research{" "}
                       <FaArrowRight className="ml-2" size="12px" />
@@ -276,7 +277,7 @@ const BlogsList = ({ blogs }) => {
                     </>
                   ) : (
                     <a
-                      href={item.link}
+                      href={safeUrl(item.link)}
                       target="_blank"
                       rel="noopener noreferrer"
                     >
